@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>birthday_surprise.exe</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Consolas, monospace;
+      }
+
+      body {
+        background: black;
+        color: #00ff88;
+        overflow: hidden;
+      }
+
+      .container {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      /* Layar Start untuk Mengakali Kebijakan Audio Browser */
+      #start-screen {
+        position: fixed;
+        width: 100%;
+        height: 100vh;
+        background: black;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #00ff88;
+        text-align: center;
+        padding: 20px;
+      }
+
+      /* Sistem Loading Screen */
+      #loading-screen {
+        position: fixed;
+        width: 100%;
+        height: 100vh;
+        background: black;
+        z-index: 999;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #00ff88;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid transparent;
+        border-top-color: #00ff88;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .terminal {
+        width: 90%;
+        max-width: 900px;
+        height: 550px;
+        background: #050505;
+        border: 2px solid #00ff88;
+        border-radius: 15px;
+        box-shadow: 0 0 20px #00ff88;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+
+      .topbar {
+        background: #111;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid #00ff88;
+        flex-shrink: 0;
+      }
+
+      .circle {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .red {
+        background: #ff5f56;
+      }
+      .yellow {
+        background: #ffbd2e;
+      }
+      .green {
+        background: #27c93f;
+      }
+
+      .content {
+        padding: 20px;
+        flex-grow: 1;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+      }
+
+      .content::-webkit-scrollbar {
+        width: 6px;
+      }
+      .content::-webkit-scrollbar-thumb {
+        background: #00ff88;
+        border-radius: 3px;
+      }
+
+      .line {
+        margin: 10px 0;
+        white-space: pre-wrap;
+        line-height: 1.7;
+      }
+
+      .typing::after {
+        content: "|";
+        animation: blink 0.7s infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .message-box {
+        margin-top: 25px;
+        padding: 20px;
+        border: 1px solid #00ff88;
+        border-radius: 10px;
+        background: rgba(0, 255, 136, 0.05);
+        animation: fade 1.5s ease forwards;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .profile-img {
+        display: block;
+        width: 100%;
+        max-width: 220px;
+        height: auto;
+        border-radius: 10px;
+        border: 2px solid #00ff88;
+        box-shadow: 0 0 15px #00ff88;
+        margin: 15px 0 25px 0;
+        opacity: 0;
+        animation: fade 2s ease 0.5s forwards;
+      }
+
+      button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: black;
+        border: 1px solid #00ff88;
+        color: #00ff88;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: 0.3s;
+        font-family: Consolas, monospace;
+        font-weight: bold;
+      }
+
+      button:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 15px #00ff88;
+      }
+
+      .btn-container {
+        display: flex;
+        gap: 20px;
+        margin-top: 15px;
+        position: relative;
+        height: 80px;
+      }
+
+      #btn-no {
+        position: absolute;
+        transition: all 0.1s ease;
+      }
+      #btn-yes {
+        position: absolute;
+        left: 0;
+      }
+
+      .glow {
+        color: white;
+        text-shadow: 0 0 10px #00ff88;
+      }
+
+      .heart-glow {
+        color: #ff4757;
+        text-shadow: 0 0 15px #ff4757;
+      }
+
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <audio id="bgm" src="happy birthday.Mp3.mpeg" loop></audio>
+    <audio id="bgm-romantis" src="Romance.mp3" loop></audio>
+
+    <audio
+      id="type-sound"
+      src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav"
+    ></audio>
+
+    <div id="start-screen">
+      <h2 style="margin-bottom: 10px">> DECRYPTOR PROTOCOL DETECTED <</h2>
+      <p style="color: #666; margin-bottom: 20px">
+        Tekan tombol di bawah untuk membuka paket kiriman
+      </p>
+      <button
+        onclick="startEverything()"
+        style="font-size: 1.1rem; padding: 15px 30px"
+      >
+        RUN SURPRISE.EXE
+      </button>
+    </div>
+
+    <div id="loading-screen">
+      <div class="spinner"></div>
+      <div id="loading-text">> memuat database_kenangan.sys...</div>
+    </div>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="container">
+      <div class="terminal" id="main-terminal">
+        <div class="topbar">
+          <div class="circle red"></div>
+          <div class="circle yellow"></div>
+          <div class="circle green"></div>
+        </div>
+
+        <div class="content" id="terminal"></div>
+      </div>
+    </div>
+
+    <script>
+      const terminal = document.getElementById("terminal");
+      const bgm = document.getElementById("bgm");
+      const bgmRomantis = document.getElementById("bgm-romantis");
+      const typeSound = document.getElementById("type-sound");
+
+      function startEverything() {
+        document.getElementById("start-screen").style.display = "none";
+
+        // Putar musik ulang tahun di awal transisi terminal
+        if (bgm) {
+          bgm.volume = 0.4;
+          bgm.play().catch((e) => console.log("Audio Error:", e));
+        }
+
+        const loadingScreen = document.getElementById("loading-screen");
+        loadingScreen.style.display = "flex";
+
+        const loadingText = document.getElementById("loading-text");
+        setTimeout(() => {
+          loadingText.textContent = "> mendekripsi package_fira_amelia... 100%";
+        }, 1200);
+
+        setTimeout(() => {
+          loadingScreen.style.display = "none";
+          const mainTerm = document.getElementById("main-terminal");
+          mainTerm.style.opacity = "1";
+          typeLine();
+        }, 2500);
+      }
+
+      const texts = [
+        "> initializing birthday_surprise.exe",
+        "> loading memories...",
+        "> connecting happiness database...",
+        "> target detected...",
+        "> name : [ Fira Amelia ]",
+        "> checking today's date...",
+        "> birthday status : TRUE 🎂",
+        "> preparing message...",
+        "",
+        "> halo cantik 👋",
+        "> selamat ulang tahun yaa",
+        "> semoga tahun ini lebih baik dari sebelumnya",
+        "> jangan terlalu keras sama diri sendiri",
+        "> dan semoga hal-hal baik selalu dateng ke kamu :)",
+        "",
+        "> system note :",
+        "> makasih udah jadi salah satu orang",
+        "> yang bikin hari-hari terasa lebih seru ✨",
+      ];
+
+      let index = 0;
+
+      function typeLine() {
+        if (index < texts.length) {
+          const div = document.createElement("div");
+          div.className = "line typing";
+          terminal.appendChild(div);
+
+          let text = texts[index];
+          let char = 0;
+
+          const typing = setInterval(() => {
+            div.textContent = text.substring(0, char);
+            char++;
+
+            if (typeSound && text.substring(0, char).trim() !== "") {
+              typeSound.currentTime = 0;
+              typeSound.volume = 0.15;
+              typeSound.play().catch(() => {});
+            }
+
+            terminal.scrollTop = terminal.scrollHeight;
+
+            if (char > text.length) {
+              clearInterval(typing);
+              div.classList.remove("typing");
+              index++;
+              setTimeout(typeLine, 400);
+            }
+          }, 40);
+        } else {
+          showButton();
+        }
+      }
+
+      function showButton() {
+        const box = document.createElement("div");
+        box.className = "message-box";
+        box.id = "unlock-box";
+
+        box.innerHTML = `
+          <div class="glow">> surprise unlocked 🎁</div>
+          <button onclick="showFinalMessage()">open_message.exe</button>
+        `;
+
+        terminal.appendChild(box);
+        terminal.scrollTop = terminal.scrollHeight;
+      }
+
+      function showFinalMessage() {
+        const unlockBox = document.getElementById("unlock-box");
+        if (unlockBox) unlockBox.remove();
+
+        if (bgm) bgm.volume = 0.6;
+
+        const finalBox = document.createElement("div");
+        finalBox.className = "message-box";
+        finalBox.id = "confession-box";
+
+        finalBox.innerHTML = `
+          <img src="fotbar.jpeg" alt="Memories" class="profile-img">
+          
+          <p style="line-height: 2;">
+            sebenernya aku cuma pengen bilang,<br><br>
+            semoga kamu selalu ketemu alasan buat bahagia,<br>
+            walaupun hari lagi capek-capeknya.<br><br>
+            Aku cuma pengen hari ini jadi sedikit lebih spesial buat orang yang cukup spesial juga.
+            Kalau dunia lagi capek buat kamu, semoga masih ada hal-hal kecil yang bisa bikin kamu senyum. ✨<br><br>
+            <span class="glow" style="font-size: 1.1rem; font-weight: bold;">happy birthday Fira Amelia 🎂</span>
+            <br><br>
+            ---<br>
+            > [ system_override ] : running heart_connection.sys...<br>
+            Lewat hari ulang tahunmu ini, ada satu hal lagi yang jujur pengen aku sampaikan.<br>
+            Selama ini, kamu bukan cuma sekadar bikin hari-hariku seru, tapi kamu juga udah punya tempat sendiri di hatiku.<br><br>
+            <span class="glow">Fira, do you want to write the next chapters of our story together? Mau gak jadi pacarku? ❤️</span>
+          </p>
+          <div class="btn-container">
+            <button id="btn-yes" onclick="acceptedProposal()">[ YES ]</button>
+            <button id="btn-no" onmouseover="moveNoButton()" onclick="moveNoButton()">[ NO ]</button>
+          </div>
+        `;
+
+        terminal.appendChild(finalBox);
+
+        setTimeout(() => {
+          terminal.scrollTop = terminal.scrollHeight;
+          const noBtn = document.getElementById("btn-no");
+          if (noBtn) noBtn.style.left = "100px";
+        }, 50);
+      }
+
+      function moveNoButton() {
+        const noBtn = document.getElementById("btn-no");
+        const container = document.querySelector(".btn-container");
+
+        const maxX = container.clientWidth - noBtn.clientWidth;
+        const maxY = container.clientHeight - noBtn.clientHeight;
+
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+
+        noBtn.style.left = randomX + "px";
+        noBtn.style.top = randomY + "px";
+      }
+
+      function acceptedProposal() {
+        const confessionBox = document.getElementById("confession-box");
+        const btnContainer = document.querySelector(".btn-container");
+        if (btnContainer) btnContainer.remove();
+
+        // --- MANAJEMEN TRANSISI MUSIK OTOMATIS BERAKSI ---
+        if (bgm) {
+          bgm.pause(); // Mematikan lagu Happy Birthday
+        }
+        if (bgmRomantis) {
+          bgmRomantis.volume = 0.55;
+          bgmRomantis.play().catch((e) => {
+            alert(
+              "Gagal memutar lagu romantis. Pastikan nama file 'Romance.mp3' di foldermu tidak sengaja terhapus!",
+            );
+            console.log("Audio Romantis Error:", e);
+          }); // Memulai lagu Until I Found You
+        }
+        // -------------------------------------------------
+
+        const successBox = document.createElement("div");
+        successBox.className = "message-box";
+        successBox.style.borderColor = "#ff4757";
+        successBox.style.background = "rgba(255, 71, 87, 0.05)";
+
+        successBox.innerHTML = `
+          <h2 class="heart-glow" style="margin-bottom: 15px;">> STATUS: SUCCESS! ❤️</h2>
+          <p style="line-height: 2; color: #ff6b81;">
+            DATABASE UPDATED: Relationship status changed to Connected.<br><br>
+            Makasih banyak ya, SAYANG! <br>
+            Kamu gak tahu seberapa bahagianya aku hari ini karena kamu bilang YES.<br>
+            I promise to make your days brighter, just like you always do to mine.<br><br>
+            Happy Birthday, and happy new journey with me! 🥰✨
+          </p>
+        `;
+
+        terminal.appendChild(successBox);
+        matrixColor = "#ff4757";
+
+        setTimeout(() => {
+          terminal.scrollTop = terminal.scrollHeight;
+        }, 50);
+      }
+
+      // --- MATRIX EFFECT ---
+      const canvas = document.getElementById("matrix");
+      const ctx = canvas.getContext("2d");
+      let matrixColor = "#00ff88";
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+
+      const letters = "01";
+      const fontSize = 14;
+      let columns = canvas.width / fontSize;
+      let drops = [];
+
+      function initDrops() {
+        columns = canvas.width / fontSize;
+        drops = [];
+        for (let x = 0; x < columns; x++) {
+          drops[x] = 1;
+        }
+      }
+      initDrops();
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        initDrops();
+      });
+
+      function draw() {
+        ctx.fillStyle = "rgba(0,0,0,0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = matrixColor;
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = letters[Math.floor(Math.random() * letters.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      setInterval(draw, 35);
+    </script>
+  </body>
+</html>
